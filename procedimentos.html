@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Procedimento de Testes - SolarBPM QA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:          #0c0f1e;
+    --surface:     #141829;
+    --surface2:    #1a1f38;
+    --surface3:    #1f2540;
+    --border:      #2a334f;
+    --border-soft: #1e2540;
+
+    --purple:      #6635d4;
+    --purple-lt:   #8b5cf6;
+    --purple-dim:  rgba(102,53,212,0.15);
+    --purple-glow: rgba(102,53,212,0.08);
+
+    --teal:        #22c5bb;
+    --teal-dim:    rgba(34,197,187,0.12);
+
+    --orange:      #f97316;
+    --orange-dim:  rgba(249,115,22,0.12);
+
+    --red:         #ef4444;
+    --red-dim:     rgba(239,68,68,0.12);
+
+    --green:       #22c55e;
+    --green-dim:   rgba(34,197,94,0.12);
+
+    --yellow:      #eab308;
+    --yellow-dim:  rgba(234,179,8,0.12);
+
+    --blue:        #3b82f6;
+    --blue-dim:    rgba(59,130,246,0.12);
+
+    --text:        #f0f4f8;
+    --text-muted:  #94a3b8;
+    --text-dim:    #64748b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    font-size: 14px;
+  }
+
+  /* ===== HEADER / HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, #0c0f1e 0%, #0f1330 40%, #131829 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 44px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -150px; right: -80px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(102,53,212,0.12) 0%, transparent 65%);
+    pointer-events: none;
+    animation: float 20s ease-in-out infinite;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 20%;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(34,197,187,0.06) 0%, transparent 68%);
+    pointer-events: none;
+    animation: float-reverse 25s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-20px) scale(1.05); }
+  }
+  @keyframes float-reverse {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(15px) scale(0.95); }
+  }
+
+  /* wordmark */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .brand-logo {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    color: var(--text);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+  .brand-logo span { font-weight: 300; }
+  .brand-sep {
+    width: 1px; height: 18px;
+    background: var(--border);
+  }
+  .brand-sub {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--purple-lt);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .breadcrumb a { color: var(--purple-lt); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb-sep { color: var(--text-dim); }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--purple-dim);
+    border: 1px solid rgba(102,53,212,0.35);
+    color: var(--purple-lt);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 3px;
+    margin-bottom: 18px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .hero-tag-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--purple-lt);
+  }
+
+  .hero h1 {
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+    letter-spacing: -0.4px;
+    line-height: 1.2;
+  }
+  .hero-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    max-width: 580px;
+    margin-bottom: 28px;
+    line-height: 1.65;
+  }
+  .meta-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 3px;
+  }
+  .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-purple { background: var(--purple-lt); }
+  .dot-orange { background: var(--orange); }
+  .dot-green  { background: var(--green); }
+
+  /* ===== CONTAINER ===== */
+  .container { max-width: 980px; margin: 0 auto; padding: 40px 32px 80px; }
+
+  /* ===== SECTION LABELS ===== */
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--purple-lt);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ===== INTRO CARD ===== */
+  .intro-card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--purple);
+    border-radius: 8px;
+    padding: 26px 30px;
+    margin-bottom: 48px;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.75;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2), 0 0 0 1px rgba(102,53,212,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .intro-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(102,53,212,0.3), transparent);
+  }
+  .intro-card strong { color: var(--text); font-weight: 600; }
+
+  /* ===== PIPELINE ===== */
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    margin-bottom: 48px;
+    overflow-x: auto;
+    padding: 8px 0 8px;
+    gap: 0;
+  }
+  .pipe-step {
+    flex: 1;
+    min-width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .pipe-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: 24px;
+    width: 20px;
+    height: 1px;
+    background: var(--border);
+    z-index: 2;
+  }
+  .pipe-connector {
+    position: absolute;
+    right: -10px;
+    top: 19px;
+    width: 0; height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 6px solid var(--border);
+    z-index: 3;
+  }
+  .pipe-node {
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+    border: 1px solid;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 1;
+    backdrop-filter: blur(10px);
+  }
+  .pipe-node:hover { transform: translateY(-2px) scale(1.05); }
+  .pipe-node.purple { background: linear-gradient(135deg, var(--purple-dim), rgba(102,53,212,0.25));  border-color: rgba(102,53,212,0.55); box-shadow: 0 0 0 0 transparent; }
+  .pipe-node.purple:hover { box-shadow: 0 8px 25px rgba(102,53,212,0.25), 0 0 0 1px rgba(102,53,212,0.3); }
+  .pipe-node.orange { background: linear-gradient(135deg, var(--orange-dim), rgba(249,115,22,0.25));  border-color: rgba(249,115,22,0.50); }
+  .pipe-node.orange:hover { box-shadow: 0 8px 25px rgba(249,115,22,0.25), 0 0 0 1px rgba(249,115,22,0.3); }
+  .pipe-node.blue   { background: linear-gradient(135deg, var(--blue-dim), rgba(59,130,246,0.25));    border-color: rgba(59,130,246,0.50); }
+  .pipe-node.blue:hover { box-shadow: 0 8px 25px rgba(59,130,246,0.25), 0 0 0 1px rgba(59,130,246,0.3); }
+  .pipe-node.red    { background: linear-gradient(135deg, var(--red-dim), rgba(239,68,68,0.25));     border-color: rgba(239,68,68,0.50); }
+  .pipe-node.red:hover { box-shadow: 0 8px 25px rgba(239,68,68,0.25), 0 0 0 1px rgba(239,68,68,0.3); }
+  .pipe-node.yellow { background: linear-gradient(135deg, var(--yellow-dim), rgba(234,179,8,0.25));  border-color: rgba(234,179,8,0.50); }
+  .pipe-node.yellow:hover { box-shadow: 0 8px 25px rgba(234,179,8,0.25), 0 0 0 1px rgba(234,179,8,0.3); }
+  .pipe-node.green  { background: linear-gradient(135deg, var(--green-dim), rgba(34,197,94,0.25));   border-color: rgba(34,197,94,0.50); }
+  .pipe-node.green:hover { box-shadow: 0 8px 25px rgba(34,197,94,0.25), 0 0 0 1px rgba(34,197,94,0.3); }
+  .pipe-node.teal   { background: linear-gradient(135deg, var(--teal-dim), rgba(34,197,187,0.25));    border-color: rgba(34,197,187,0.50); }
+  .pipe-node.teal:hover { box-shadow: 0 8px 25px rgba(34,197,187,0.25), 0 0 0 1px rgba(34,197,187,0.3); }
+  .pipe-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text);
+    line-height: 1.3;
+    max-width: 96px;
+  }
+  .pipe-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 4px;
+    max-width: 96px;
+    line-height: 1.35;
+  }
+
+  /* SVG icon in pipeline */
+  .pipe-node svg { flex-shrink: 0; }
+
+  /* ===== PHASE BLOCKS ===== */
+  .phase-block {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .phase-block:hover { 
+    border-color: rgba(102,53,212,0.6); 
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15), 0 0 0 1px rgba(102,53,212,0.1);
+    transform: translateY(-1px);
+  }
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .phase-icon {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid;
+    backdrop-filter: blur(10px);
+    transition: all 0.25s ease;
+  }
+  .phase-block:hover .phase-icon {
+    transform: scale(1.05);
+  }
+  .phase-icon.purple { background: linear-gradient(135deg, var(--purple-dim), rgba(102,53,212,0.25));  border-color: rgba(102,53,212,0.50); }
+  .phase-icon.orange { background: linear-gradient(135deg, var(--orange-dim), rgba(249,115,22,0.25));  border-color: rgba(249,115,22,0.45); }
+  .phase-icon.blue   { background: linear-gradient(135deg, var(--blue-dim), rgba(59,130,246,0.25));    border-color: rgba(59,130,246,0.45); }
+  .phase-icon.red    { background: linear-gradient(135deg, var(--red-dim), rgba(239,68,68,0.25));     border-color: rgba(239,68,68,0.45); }
+  .phase-icon.yellow { background: linear-gradient(135deg, var(--yellow-dim), rgba(234,179,8,0.25));  border-color: rgba(234,179,8,0.45); }
+  .phase-icon.green  { background: linear-gradient(135deg, var(--green-dim), rgba(34,197,94,0.25));   border-color: rgba(34,197,94,0.45); }
+  .phase-icon.teal   { background: linear-gradient(135deg, var(--teal-dim), rgba(34,197,187,0.25));    border-color: rgba(34,197,187,0.45); }
+  .phase-info { flex: 1; min-width: 0; }
+  .phase-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .phase-sub   { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .phase-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 3px;
+    border: 1px solid;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .phase-badge.purple { background: var(--purple-dim);  border-color: rgba(102,53,212,0.45); color: var(--purple-lt); }
+  .phase-badge.orange { background: var(--orange-dim);  border-color: rgba(249,115,22,0.40); color: var(--orange); }
+  .phase-badge.blue   { background: var(--blue-dim);    border-color: rgba(59,130,246,0.40); color: var(--blue); }
+  .phase-badge.red    { background: var(--red-dim);     border-color: rgba(239,68,68,0.40);  color: var(--red); }
+  .phase-badge.yellow { background: var(--yellow-dim);  border-color: rgba(234,179,8,0.40);  color: var(--yellow); }
+  .phase-badge.green  { background: var(--green-dim);   border-color: rgba(34,197,94,0.40);  color: var(--green); }
+  .phase-badge.teal   { background: var(--teal-dim);    border-color: rgba(34,197,187,0.40); color: var(--teal); }
+
+  .phase-arrow {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    transition: transform 0.22s ease;
+    flex-shrink: 0;
+  }
+  .phase-block.open .phase-arrow { transform: rotate(90deg); }
+  .phase-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border-soft);
+  }
+  .phase-block.open .phase-body { display: block; }
+
+  /* ===== STEP LIST ===== */
+  .step-list { list-style: none; counter-reset: s; padding-top: 18px; }
+  .step-list li {
+    counter-increment: s;
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    align-items: flex-start;
+  }
+  .step-list li::before {
+    content: counter(s, decimal-leading-zero);
+    min-width: 24px; height: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--purple-lt);
+    font-family: 'IBM Plex Mono', monospace;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-list li strong { color: var(--text); font-weight: 600; }
+  .step-list li code {
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    color: var(--purple-lt);
+  }
+
+  /* ===== NOTE BOXES ===== */
+  .tip-box {
+    display: flex;
+    gap: 12px;
+    background: rgba(102,53,212,0.06);
+    border: 1px solid rgba(102,53,212,0.20);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .tip-box-bar {
+    width: 2px;
+    background: var(--purple-lt);
+    border-radius: 2px;
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+  .tip-box strong { color: var(--purple-lt); font-weight: 600; }
+  .tip-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--purple-lt);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  .warn-box {
+    display: flex;
+    gap: 12px;
+    background: rgba(249,115,22,0.06);
+    border: 1px solid rgba(249,115,22,0.20);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .warn-box-bar {
+    width: 2px;
+    background: var(--orange);
+    border-radius: 2px;
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+  .warn-box strong { color: var(--orange); font-weight: 600; }
+  .warn-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  /* ===== COMMUNICATION FLOW ===== */
+  .comm-flow {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 48px;
+    gap: 16px;
+  }
+  .comm-item {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    align-items: flex-start;
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .comm-item:hover {
+    border-color: rgba(102,53,212,0.4);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  }
+  .comm-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+  }
+  .comm-item.qa::before { background: var(--purple); }
+  .comm-item.dev::before { background: var(--teal); }
+  .comm-item.both::before { background: var(--border); }
+  .comm-avatar {
+    width: 44px; height: 44px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+  .comm-avatar.qa   { background: var(--purple-dim);  border-color: rgba(102,53,212,0.45); color: var(--purple-lt); }
+  .comm-avatar.dev  { background: var(--teal-dim);    border-color: rgba(34,197,187,0.40); color: var(--teal); }
+  .comm-avatar.both { background: var(--surface2);    border-color: var(--border);          color: var(--text-muted); }
+  .comm-content { 
+    flex: 1; 
+  }
+  .comm-actor {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .comm-actor.qa   { color: var(--purple-lt); }
+  .comm-actor.dev  { color: var(--teal); }
+  .comm-actor.both { color: var(--text-muted); }
+  .comm-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .comm-bubble strong { color: var(--text); font-weight: 600; }
+  .comm-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .comm-tag {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== FIELDS GRID ===== */
+  .fields-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-bottom: 48px;
+  }
+  .field-card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .field-card:hover { 
+    border-color: rgba(102,53,212,0.5); 
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15), 0 0 0 1px rgba(102,53,212,0.1);
+    transform: translateY(-1px);
+  }
+  .field-num {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--purple-dim), rgba(102,53,212,0.25));
+    border: 1px solid rgba(102,53,212,0.45);
+    color: var(--purple-lt);
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'IBM Plex Mono', monospace;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .field-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: 0.2px;
+  }
+  .field-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+  .field-example {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    font-style: italic;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== STATUS TABLE ===== */
+  .status-table-wrap {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 48px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  .status-table-head {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(102,53,212,0.03);
+  }
+  .status-table-head .title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .status-table-head .sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  table.status-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .status-table th {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 12px 20px;
+    text-align: left;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+  }
+  .status-table td {
+    font-size: 13px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    vertical-align: middle;
+    transition: background 0.2s ease;
+  }
+  .status-table tr:last-child td { border-bottom: none; }
+  .status-table tr:hover td { 
+    background: rgba(102,53,212,0.05); 
+    color: var(--text);
+  }
+  .status-table td.status-col { white-space: nowrap; }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 3px;
+    border: 1px solid;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.3px;
+  }
+  .badge-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .badge.green  { background: var(--green-dim);  border-color: rgba(34,197,94,0.40);   color: var(--green);  }
+  .badge.red    { background: var(--red-dim);    border-color: rgba(239,68,68,0.40);   color: var(--red);    }
+  .badge.yellow { background: var(--yellow-dim); border-color: rgba(234,179,8,0.40);   color: var(--yellow); }
+  .badge.purple { background: var(--purple-dim); border-color: rgba(102,53,212,0.40);  color: var(--purple-lt); }
+  .badge.blue   { background: var(--blue-dim);   border-color: rgba(59,130,246,0.40);  color: var(--blue);   }
+  .badge.teal   { background: var(--teal-dim);   border-color: rgba(34,197,187,0.40);  color: var(--teal);   }
+  .badge.orange { background: var(--orange-dim); border-color: rgba(249,115,22,0.40);  color: var(--orange); }
+
+  /* ===== LINKS GRID ===== */
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 48px;
+  }
+  .link-card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .link-card:hover {
+    border-color: rgba(102,53,212,0.6);
+    background: linear-gradient(135deg, var(--surface2) 0%, var(--surface3) 100%);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15), 0 0 0 1px rgba(102,53,212,0.1);
+    transform: translateY(-2px);
+  }
+  .link-icon-wrap {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--purple-dim), rgba(102,53,212,0.25));
+    border: 1px solid rgba(102,53,212,0.40);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .link-card:hover .link-icon-wrap {
+    transform: scale(1.1);
+    border-color: rgba(102,53,212,0.6);
+    box-shadow: 0 4px 8px rgba(102,53,212,0.2);
+  }
+  .link-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .link-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ===== FOOTER ===== */
+  .page-footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 40px;
+    font-size: 11px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    margin-top: 40px;
+  }
+  .page-footer a { 
+    color: var(--purple-lt); 
+    text-decoration: none; 
+    transition: color 0.2s ease;
+  }
+  .page-footer a:hover { 
+    color: var(--purple);
+    text-decoration: underline;
+  }
+  .footer-sep { color: var(--border); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .hero { padding: 32px 20px 28px; }
+    .container { padding: 32px 20px 60px; }
+    .pipeline { gap: 8px; }
+    .pipe-step { min-width: 100px; }
+    .fields-grid { grid-template-columns: 1fr; }
+    .links-grid { grid-template-columns: 1fr; }
+    .meta-row { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="brand">
+    <span class="brand-logo"><span>s</span>oftplan</span>
+    <div class="brand-sep"></div>
+    <span class="brand-sub">SolarBPM · QA</span>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="Procedimentos.aspx">Procedimentos</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Procedimento de Testes</span>
+  </div>
+
+  <div class="hero-tag">
+    <div class="hero-tag-dot"></div>
+    Equipe de QA
+  </div>
+
+  <h1>Procedimento de Testes</h1>
+  <p class="hero-sub">
+    Fluxo padrão de testes manuais do SolarBPM - do recebimento da demanda ao encerramento formal dos casos, incluindo reporte de bugs e comunicação com o time de desenvolvimento. Este procedimento garante rastreabilidade, qualidade e alinhamento entre QA e desenvolvimento.
+  </p>
+
+  <div class="meta-row">
+    <div class="meta-chip"><span class="dot dot-purple"></span> Casos de teste gerenciados no RTC</div>
+    <div class="meta-chip"><span class="dot dot-orange"></span> Bugs registrados na Lista de Erros</div>
+    <div class="meta-chip"><span class="dot dot-green"></span> Reteste obrigatório após correção</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- INTRO -->
+  <div class="intro-card">
+    Este documento descreve o <strong>fluxo padrão de testes manuais</strong> adotado pela equipe de QA do SolarBPM. O processo cobre desde o recebimento da demanda até o encerramento formal dos casos de teste, passando pelo reporte de bugs, comunicação com o time de desenvolvimento e reteste. Seguir este procedimento garante rastreabilidade, qualidade e alinhamento entre QA e desenvolvimento.
+    <br><br>
+    <strong>Objetivos principais:</strong> Padronização do processo, redução de erros, melhoria na comunicação e garantia da qualidade das entregas.
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="section-label">Visão Geral do Ciclo</div>
+  <div class="pipeline">
+
+    <div class="pipe-step">
+      <div class="pipe-node purple">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="2" width="12" height="16" rx="2" stroke="#8b5cf6" stroke-width="1.4"/>
+          <line x1="7" y1="6.5" x2="13" y2="6.5" stroke="#8b5cf6" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="7" y1="9.5" x2="13" y2="9.5" stroke="#8b5cf6" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="7" y1="12.5" x2="11" y2="12.5" stroke="#8b5cf6" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="pipe-label">Planejamento</div>
+      <div class="pipe-sub">Análise ERS e criação dos casos no RTC</div>
+      <div class="pipe-connector"></div>
+    </div>
+
+    <div class="pipe-step">
+      <div class="pipe-node orange">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="10" cy="10" r="3" stroke="#f97316" stroke-width="1.4"/>
+          <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="#f97316" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="pipe-label">Preparação</div>
+      <div class="pipe-sub">Ambiente, massa de dados e pré-condições</div>
+      <div class="pipe-connector"></div>
+    </div>
+
+    <div class="pipe-step">
+      <div class="pipe-node blue">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="7,4 16,10 7,16" stroke="#3b82f6" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </div>
+      <div class="pipe-label">Execução</div>
+      <div class="pipe-sub">Rodada de testes passo a passo</div>
+      <div class="pipe-connector"></div>
+    </div>
+
+    <div class="pipe-step">
+      <div class="pipe-node red">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 3L2 17h16L10 3z" stroke="#ef4444" stroke-width="1.4" stroke-linejoin="round"/>
+          <line x1="10" y1="9" x2="10" y2="13" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="10" cy="15" r="0.8" fill="#ef4444"/>
+        </svg>
+      </div>
+      <div class="pipe-label">Bug Report</div>
+      <div class="pipe-sub">Registro na Lista de Erros</div>
+      <div class="pipe-connector"></div>
+    </div>
+
+    <div class="pipe-step">
+      <div class="pipe-node yellow">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 10a7 7 0 0 1 7-7 7 7 0 0 1 5 2.1" stroke="#eab308" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M17 10a7 7 0 0 1-7 7 7 7 0 0 1-5-2.1" stroke="#eab308" stroke-width="1.4" stroke-linecap="round"/>
+          <polyline points="14,5 15.1,8 12,7" stroke="#eab308" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="6,15 4.9,12 8,13" stroke="#eab308" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="pipe-label">Reteste</div>
+      <div class="pipe-sub">Validação após correção do dev</div>
+      <div class="pipe-connector"></div>
+    </div>
+
+    <div class="pipe-step">
+      <div class="pipe-node green">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="10" cy="10" r="7" stroke="#22c55e" stroke-width="1.4"/>
+          <polyline points="7,10.5 9.5,13 13,7.5" stroke="#22c55e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="pipe-label">Encerramento</div>
+      <div class="pipe-sub">Aprovação e fechamento dos casos</div>
+    </div>
+
+  </div>
+
+  <!-- FASES -->
+  <div class="section-label">Fases em Detalhe</div>
+
+  <!-- FASE 1 -->
+  <div class="phase-block open" onclick="toggle(this)">
+    <div class="phase-header">
+      <div class="phase-icon purple">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="4" y="2" width="12" height="16" rx="2" stroke="#8b5cf6" stroke-width="1.4"/><line x1="7" y1="6.5" x2="13" y2="6.5" stroke="#8b5cf6" stroke-width="1.2" stroke-linecap="round"/><line x1="7" y1="9.5" x2="13" y2="9.5" stroke="#8b5cf6" stroke-width="1.2" stroke-linecap="round"/><line x1="7" y1="12.5" x2="11" y2="12.5" stroke="#8b5cf6" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="phase-info">
+        <div class="phase-title">Fase 1 - Planejamento dos Testes</div>
+        <div class="phase-sub">Análise da ERS, criação do Plano de Testes e definição dos casos no RTC</div>
+      </div>
+      <span class="phase-badge purple">RTC</span>
+      <span class="phase-arrow">></span>
+    </div>
+    <div class="phase-body">
+      <ol class="step-list">
+        <li>Receba a demanda via RTC ou Slack - verifique o item de trabalho associado à funcionalidade a ser testada</li>
+        <li>Leia a <strong>ERS (Especificação de Requisitos de Software)</strong> relacionada à entrega para entender o comportamento esperado</li>
+        <li>Identifique os <strong>fluxos principais e alternativos</strong> descritos na ERS - cada fluxo relevante deve virar um caso de teste</li>
+        <li>Crie o <strong>Plano de Testes</strong> no RTC, associando os casos ao item de trabalho da funcionalidade</li>
+        <li>Para cada caso de teste, defina: título, pré-condições, passos detalhados e resultado esperado</li>
+        <li>Revise os casos com seu par ou líder de QA antes de iniciar a execução</li>
+        <li>Confirme com o desenvolvedor que a entrega está disponível no ambiente de testes</li>
+      </ol>
+      <div class="tip-box">
+        <div class="tip-box-bar"></div>
+        <div>
+          <div class="tip-label">Boa prática</div>
+          Casos de teste devem ser <strong>independentes entre si</strong> sempre que possível - facilita o reteste isolado de um bug sem precisar reexecutar toda a suíte.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 2 -->
+  <div class="phase-block" onclick="toggle(this)">
+    <div class="phase-header">
+      <div class="phase-icon orange">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" stroke="#f97316" stroke-width="1.4"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="#f97316" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="phase-info">
+        <div class="phase-title">Fase 2 - Preparação do Ambiente</div>
+        <div class="phase-sub">Configuração da massa de dados, acesso ao ambiente e pré-condições</div>
+      </div>
+      <span class="phase-badge orange">Setup</span>
+      <span class="phase-arrow">></span>
+    </div>
+    <div class="phase-body">
+      <ol class="step-list">
+        <li>Verifique se o ambiente de testes está operacional - acesse o SolarBPM e confirme que o login funciona</li>
+        <li>Valide que a versão correta da funcionalidade foi entregue - confira com o desenvolvedor se necessário</li>
+        <li>Prepare a <strong>massa de dados</strong> necessária para os casos (documentos, usuários, processos, clientes de teste)</li>
+        <li>Para funcionalidades que dependem de <strong>numeração de documentos</strong> ou sequenciamentos, confirme o estado inicial do ambiente antes de executar</li>
+        <li>Se o caso exige configuração específica (perfil de usuário, permissão, parâmetro de sistema), configure antes de iniciar a rodada</li>
+        <li>Documente as condições iniciais do ambiente que possam ser relevantes para reproduzir um bug, se encontrado</li>
+      </ol>
+      <div class="warn-box">
+        <div class="warn-box-bar"></div>
+        <div>
+          <div class="warn-label">Atenção</div>
+          <strong>Nunca execute testes em ambiente de produção.</strong> Toda execução deve ocorrer na base de testes designada para a rodada.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 3 -->
+  <div class="phase-block" onclick="toggle(this)">
+    <div class="phase-header">
+      <div class="phase-icon blue">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><polygon points="7,4 16,10 7,16" stroke="#3b82f6" stroke-width="1.4" stroke-linejoin="round" fill="none"/></svg>
+      </div>
+      <div class="phase-info">
+        <div class="phase-title">Fase 3 - Execução dos Casos de Teste</div>
+        <div class="phase-sub">Rodada manual passo a passo com registro de resultado em cada caso</div>
+      </div>
+      <span class="phase-badge blue">Execução</span>
+      <span class="phase-arrow">></span>
+    </div>
+    <div class="phase-body">
+      <ol class="step-list">
+        <li>Abra o Plano de Testes no RTC e selecione a rodada de execução correspondente</li>
+        <li>Execute os casos <strong>na ordem definida</strong>, seguindo cada passo descrito sem pular etapas</li>
+        <li>Compare o resultado obtido com o <strong>resultado esperado</strong> descrito no caso de teste</li>
+        <li>Para cada caso, marque o status no RTC: <code>Aprovado</code> se passou, <code>Falhou</code> se houve divergência</li>
+        <li>Quando um caso falha, <strong>não avance</strong> sem registrar - documente o erro antes de continuar</li>
+        <li>Tire prints ou grave vídeos curtos como evidência - isso agiliza o entendimento do dev</li>
+        <li>Anote observações relevantes no campo de comentários do caso, mesmo quando aprovado</li>
+        <li>Ao término da rodada, registre o percentual de aprovação e reporte para o líder de QA</li>
+      </ol>
+      <div class="tip-box">
+        <div class="tip-box-bar"></div>
+        <div>
+          <div class="tip-label">Boa prática</div>
+          Registre <strong>exatamente o que foi feito</strong>, não o que deveria ter sido feito. Se você seguiu um caminho diferente do esperado e o bug apareceu, documente esse caminho - ele é a reprodução do bug.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 4 -->
+  <div class="phase-block" onclick="toggle(this)">
+    <div class="phase-header">
+      <div class="phase-icon red">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 3L2 17h16L10 3z" stroke="#ef4444" stroke-width="1.4" stroke-linejoin="round"/><line x1="10" y1="9" x2="10" y2="13" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/><circle cx="10" cy="15" r="0.8" fill="#ef4444"/></svg>
+      </div>
+      <div class="phase-info">
+        <div class="phase-title">Fase 4 - Reporte de Bug</div>
+        <div class="phase-sub">Registro na Lista de Erros do SharePoint e comunicação com o desenvolvedor</div>
+      </div>
+      <span class="phase-badge red">Bug</span>
+      <span class="phase-arrow">></span>
+    </div>
+    <div class="phase-body">
+      <ol class="step-list">
+        <li>Acesse a <strong>Lista de Erros</strong> no SharePoint da equipe</li>
+        <li>Crie um novo item preenchendo todos os campos obrigatórios (ver seção "Campos do Bug Report" abaixo)</li>
+        <li>Inclua o <strong>título descritivo</strong> do problema - evite títulos genéricos como "erro na tela"</li>
+        <li>Descreva os <strong>passos para reproduzir</strong> de forma clara, numerada e sem pular etapas</li>
+        <li>Informe o <strong>resultado obtido</strong> vs o <strong>resultado esperado</strong></li>
+        <li>Anexe evidências: print, vídeo, ou exportação de log quando disponível</li>
+        <li>Informe o <strong>desenvolvedor responsável</strong> pela funcionalidade via Slack, mencionando o número do item na Lista de Erros</li>
+        <li>Aguarde confirmação de recebimento antes de avançar para o próximo caso crítico</li>
+      </ol>
+      <div class="tip-box">
+        <div class="tip-box-bar"></div>
+        <div>
+          <div class="tip-label">Boa prática</div>
+          Um bom bug report resolve-se mais rápido. <strong>Seja específico</strong>: qual usuário, qual base, qual sequência de ações. O dev não precisa adivinhar - ele precisa de uma receita para reproduzir.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 5 -->
+  <div class="phase-block" onclick="toggle(this)">
+    <div class="phase-header">
+      <div class="phase-icon yellow">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3 10a7 7 0 0 1 7-7 7 7 0 0 1 5 2.1" stroke="#eab308" stroke-width="1.4" stroke-linecap="round"/><path d="M17 10a7 7 0 0 1-7 7 7 7 0 0 1-5-2.1" stroke="#eab308" stroke-width="1.4" stroke-linecap="round"/><polyline points="14,5 15.1,8 12,7" stroke="#eab308" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><polyline points="6,15 4.9,12 8,13" stroke="#eab308" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="phase-info">
+        <div class="phase-title">Fase 5 - Reteste</div>
+        <div class="phase-sub">Validação após sinalização de correção pelo desenvolvedor</div>
+      </div>
+      <span class="phase-badge yellow">Reteste</span>
+      <span class="phase-arrow">></span>
+    </div>
+    <div class="phase-body">
+      <ol class="step-list">
+        <li>O desenvolvedor sinaliza a correção via Slack ou RTC - <strong>aguarde essa sinalização</strong> antes de iniciar o reteste</li>
+        <li>Confirme qual versão ou commit foi entregue para o ambiente de testes</li>
+        <li>Reproduza os <strong>mesmos passos documentados no bug report</strong> - não improvise</li>
+        <li>Valide não apenas o cenário principal, mas também <strong>cenários adjacentes</strong> que possam ter sido afetados pela correção</li>
+        <li>Se o bug foi corrigido: marque como <code>Aprovado - Reteste [data]</code> no RTC e atualize o status na Lista de Erros para <strong>Corrigido</strong></li>
+        <li>Se o bug <strong>persistir ou um novo bug aparecer</strong>: mantenha o item aberto, documente o novo comportamento e comunique novamente o dev</li>
+        <li>Após aprovação do reteste, feche o item de trabalho correspondente no RTC</li>
+      </ol>
+      <div class="warn-box">
+        <div class="warn-box-bar"></div>
+        <div>
+          <div class="warn-label">Atenção</div>
+          <strong>Não feche um bug sem retestar.</strong> "O dev disse que corrigiu" não é suficiente - a aprovação formal cabe ao QA após validação no ambiente de testes.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 6 -->
+  <div class="phase-block" onclick="toggle(this)">
+    <div class="phase-header">
+      <div class="phase-icon green">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#22c55e" stroke-width="1.4"/><polyline points="7,10.5 9.5,13 13,7.5" stroke="#22c55e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="phase-info">
+        <div class="phase-title">Fase 6 - Encerramento da Rodada</div>
+        <div class="phase-sub">Consolidação dos resultados, aprovação final e entrega</div>
+      </div>
+      <span class="phase-badge green">Encerrado</span>
+      <span class="phase-arrow">></span>
+    </div>
+    <div class="phase-body">
+      <ol class="step-list">
+        <li>Verifique que todos os casos de teste da rodada têm status definido: <code>Aprovado</code>, <code>Aprovado - Reteste</code> ou <code>Bloqueado</code></li>
+        <li>Todos os bugs registrados na Lista de Erros devem estar com status <strong>Corrigido</strong> ou, se houver pendências, devidamente justificadas e alinhadas com o time</li>
+        <li>Consolide o <strong>relatório da rodada</strong>: total de casos, aprovados, reprovados, bugs encontrados, bugs corrigidos</li>
+        <li>Apresente o resultado para o líder de QA ou Product Owner conforme acordado</li>
+        <li>Registre observações importantes sobre a qualidade da entrega, pontos de atenção ou débitos técnicos identificados</li>
+        <li>Encerre o Plano de Testes no RTC marcando a rodada como concluída</li>
+      </ol>
+      <div class="tip-box">
+        <div class="tip-box-bar"></div>
+        <div>
+          <div class="tip-label">Boa prática</div>
+          O encerramento formal é a garantia de que <strong>nada ficou em aberto por esquecimento</strong>. Casos "em andamento" ao final de uma rodada precisam de justificativa explícita.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMUNICAÇÃO QA <-> DEV -->
+  <div class="section-label" style="margin-top: 48px;">Fluxo de Comunicação - QA e Desenvolvimento</div>
+  <div class="comm-flow">
+
+    <div class="comm-item qa">
+      <div class="comm-avatar qa">QA</div>
+      <div class="comm-content">
+        <div class="comm-actor qa">QA - Identificação do Bug</div>
+        <div class="comm-bubble">
+          Bug encontrado durante execução. <strong>Registra na Lista de Erros</strong> com título, passos, resultado obtido vs esperado, evidências e o número do caso no RTC.
+          <div class="comm-tags">
+            <span class="comm-tag">Lista de Erros · SharePoint</span>
+            <span class="comm-tag">Print / Vídeo</span>
+            <span class="comm-tag">RTC · Caso associado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comm-item qa">
+      <div class="comm-avatar qa">QA</div>
+      <div class="comm-content">
+        <div class="comm-actor qa">QA - Notificação ao Dev</div>
+        <div class="comm-bubble">
+          Envia mensagem no Slack para o desenvolvedor responsável: <strong>"Registrei o bug [Título] na Lista de Erros - item #X. Reprodução nos passos [link ou descrição]."</strong>
+          <div class="comm-tags">
+            <span class="comm-tag">Slack · @dev</span>
+            <span class="comm-tag">Link do item na Lista</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comm-item dev">
+      <div class="comm-avatar dev">DEV</div>
+      <div class="comm-content">
+        <div class="comm-actor dev">DEV - Análise e Correção</div>
+        <div class="comm-bubble">
+          Analisa o bug, aplica a correção e entrega no ambiente de testes. <strong>Notifica o QA via Slack</strong> com a confirmação: "Corrigi o bug [Título] - pode retestar."
+          <div class="comm-tags">
+            <span class="comm-tag">Slack · @qa</span>
+            <span class="comm-tag">Ambiente de testes atualizado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comm-item qa">
+      <div class="comm-avatar qa">QA</div>
+      <div class="comm-content">
+        <div class="comm-actor qa">QA - Reteste</div>
+        <div class="comm-bubble">
+          Executa o reteste reproduzindo <strong>exatamente os passos do bug report</strong>. Valida cenários adjacentes. Dois desfechos possíveis:
+          <div class="comm-tags">
+            <span class="comm-tag">Aprovado - fecha o item</span>
+            <span class="comm-tag">Ainda falha - reabre e notifica o dev</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comm-item both">
+      <div class="comm-avatar both">QA+DEV</div>
+      <div class="comm-content">
+        <div class="comm-actor both">QA + DEV - Encerramento</div>
+        <div class="comm-bubble">
+          QA atualiza o status na <strong>Lista de Erros para Corrigido</strong> e fecha o caso no <strong>RTC com status Aprovado - Reteste [data]</strong>. Bug encerrado formalmente.
+          <div class="comm-tags">
+            <span class="comm-tag">Lista de Erros · Corrigido</span>
+            <span class="comm-tag">RTC · Aprovado Reteste</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CAMPOS DO BUG REPORT -->
+  <div class="section-label">Campos Obrigatórios - Lista de Erros</div>
+  <div class="fields-grid">
+    <div class="field-card">
+      <div class="field-num">01</div>
+      <div>
+        <div class="field-name">Título</div>
+        <div class="field-desc">Descrição curta e objetiva do problema encontrado</div>
+        <div class="field-example">"Numeração de documento reinicia ao trocar filial"</div>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-num">02</div>
+      <div>
+        <div class="field-name">Relatado por</div>
+        <div class="field-desc">Nome do membro de QA que identificou o bug</div>
+        <div class="field-example">Ex: Nayara Vieira</div>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-num">03</div>
+      <div>
+        <div class="field-name">Data</div>
+        <div class="field-desc">Data em que o bug foi identificado e registrado</div>
+        <div class="field-example">Ex: 22/04/2026</div>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-num">04</div>
+      <div>
+        <div class="field-name">Caso RTC</div>
+        <div class="field-desc">ID do caso de teste no RTC que falhou</div>
+        <div class="field-example">Ex: RTC 479918 · Caso 56</div>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-num">05</div>
+      <div>
+        <div class="field-name">Passos para Reproduzir</div>
+        <div class="field-desc">Sequência numerada e detalhada de ações para reproduzir o bug</div>
+        <div class="field-example">1. Acesse X -> 2. Clique em Y -> 3. Preencha Z...</div>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-num">06</div>
+      <div>
+        <div class="field-name">Resultado Obtido</div>
+        <div class="field-desc">O que aconteceu de fato ao executar os passos</div>
+        <div class="field-example">"O número gerado é 1 em vez de 47"</div>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-num">07</div>
+      <div>
+        <div class="field-name">Resultado Esperado</div>
+        <div class="field-desc">O comportamento correto conforme especificado na ERS</div>
+        <div class="field-example">"O número deve ser sequencial ao último emitido"</div>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-num">08</div>
+      <div>
+        <div class="field-name">Evidência</div>
+        <div class="field-desc">Print, vídeo ou log que comprova o comportamento incorreto</div>
+        <div class="field-example">Arquivo anexo ou link de gravação</div>
+      </div>
+    </div>
+    <div class="field-card">
+      <div class="field-num">09</div>
+      <div>
+        <div class="field-name">Corrigido?</div>
+        <div class="field-desc">Status atual do bug - atualizado após reteste aprovado</div>
+        <div class="field-example">Pendente / Corrigido</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS DOS CASOS -->
+  <div class="section-label">Status dos Casos de Teste - Referência Rápida</div>
+  <div class="status-table-wrap">
+    <div class="status-table-head">
+      <div class="title">Legenda de status no RTC</div>
+      <div class="sub">6 estados</div>
+    </div>
+    <table class="status-table">
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th>Quando usar</th>
+          <th>Próximo passo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="status-col"><span class="badge blue"><span class="badge-dot" style="background:var(--blue)"></span>Em Execução</span></td>
+          <td>Caso em andamento na rodada atual</td>
+          <td>Continuar execução até conclusão</td>
+        </tr>
+        <tr>
+          <td class="status-col"><span class="badge green"><span class="badge-dot" style="background:var(--green)"></span>Aprovado</span></td>
+          <td>Caso executado e o resultado obtido é igual ao esperado</td>
+          <td>Avançar para o próximo caso</td>
+        </tr>
+        <tr>
+          <td class="status-col"><span class="badge red"><span class="badge-dot" style="background:var(--red)"></span>Falhou</span></td>
+          <td>Divergência entre resultado obtido e esperado</td>
+          <td>Registrar bug na Lista de Erros e notificar dev</td>
+        </tr>
+        <tr>
+          <td class="status-col"><span class="badge yellow"><span class="badge-dot" style="background:var(--yellow)"></span>Bloqueado</span></td>
+          <td>Não foi possível executar por dependência externa (ambiente, dado, build)</td>
+          <td>Documentar motivo e aguardar resolução do bloqueio</td>
+        </tr>
+        <tr>
+          <td class="status-col"><span class="badge purple"><span class="badge-dot" style="background:var(--purple-lt)"></span>Aprovado - Reteste</span></td>
+          <td>Bug foi corrigido e o reteste confirma o comportamento correto</td>
+          <td>Atualizar Lista de Erros e fechar item no RTC</td>
+        </tr>
+        <tr>
+          <td class="status-col"><span class="badge orange"><span class="badge-dot" style="background:var(--orange)"></span>Não Executado</span></td>
+          <td>Caso dentro do escopo mas não executado na rodada</td>
+          <td>Justificar e incluir em rodada posterior</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- LINKS -->
+  <div class="section-label">Páginas Relacionadas</div>
+  <div class="links-grid">
+    <a class="link-card" href="Procedimentos.aspx">
+      <div class="link-icon-wrap">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="#8b5cf6" stroke-width="1.4"/><line x1="7" y1="7" x2="13" y2="7" stroke="#8b5cf6" stroke-width="1.2" stroke-linecap="round"/><line x1="7" y1="10" x2="13" y2="10" stroke="#8b5cf6" stroke-width="1.2" stroke-linecap="round"/><line x1="7" y1="13" x2="10" y2="13" stroke="#8b5cf6" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="link-name">Procedimentos</div>
+        <div class="link-desc">Página principal com todos os procedimentos da equipe</div>
+      </div>
+    </a>
+    <a class="link-card" href="guia-processos-qa.html">
+      <div class="link-icon-wrap">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="6" height="6" rx="1" stroke="#8b5cf6" stroke-width="1.3"/><rect x="11" y="3" width="6" height="6" rx="1" stroke="#8b5cf6" stroke-width="1.3"/><rect x="3" y="11" width="6" height="6" rx="1" stroke="#8b5cf6" stroke-width="1.3"/><rect x="11" y="11" width="6" height="6" rx="1" stroke="#8b5cf6" stroke-width="1.3"/></svg>
+      </div>
+      <div>
+        <div class="link-name">Guia de Processos QA</div>
+        <div class="link-desc">Stack de automação, Robot Framework e CI/CD</div>
+      </div>
+    </a>
+    <a class="link-card" href="#">
+      <div class="link-icon-wrap">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="5" y="2" width="10" height="16" rx="2" stroke="#8b5cf6" stroke-width="1.3"/><line x1="8" y1="6" x2="12" y2="6" stroke="#8b5cf6" stroke-width="1.1" stroke-linecap="round"/><line x1="8" y1="9" x2="12" y2="9" stroke="#8b5cf6" stroke-width="1.1" stroke-linecap="round"/><line x1="8" y1="12" x2="10.5" y2="12" stroke="#8b5cf6" stroke-width="1.1" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="link-name">Habilitar Usuário no APP</div>
+        <div class="link-desc">iOS e Android - procedimento de acesso ao SolarBPM mobile</div>
+      </div>
+    </a>
+    <a class="link-card" href="#">
+      <div class="link-icon-wrap">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 3L2 17h16L10 3z" stroke="#8b5cf6" stroke-width="1.3" stroke-linejoin="round"/><line x1="10" y1="9" x2="10" y2="13" stroke="#8b5cf6" stroke-width="1.3" stroke-linecap="round"/><circle cx="10" cy="15" r="0.7" fill="#8b5cf6"/></svg>
+      </div>
+      <div>
+        <div class="link-name">Lista de Erros</div>
+        <div class="link-desc">Registro e acompanhamento de bugs ativos da equipe</div>
+      </div>
+    </a>
+  </div>
+
+</div>
+
+<div class="page-footer">
+  SolarBPM · Equipe de QA
+  <span class="footer-sep">·</span>
+  Procedimento-de.aspx
+  <span class="footer-sep">·</span>
+  Atualizado em 22/04/2026
+</div>
+
+<script>
+  function toggle(el) {
+    el.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
